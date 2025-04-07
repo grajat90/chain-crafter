@@ -2,6 +2,13 @@ export type RequestType = "read" | "write" | "simulate";
 
 export type AbiSource = "fetch" | "file" | "json";
 
+export interface Chain {
+  id: number;
+  name: string;
+  network: string;
+  logoUrl: string;
+}
+
 export interface AdvancedOptions {
   blockNumber?: string;
   gasLimit?: string;

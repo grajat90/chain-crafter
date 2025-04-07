@@ -13,7 +13,7 @@ export default function useAbi(): UseAbiReturn {
   const [abiKey, setAbiKey] = useState<string | null>(null);
   const [manualAbi, setManualAbi] = useState<AbiFunction[] | null>(null);
   
-  const { data, status, refetch } = useQuery({
+  const { data, status: queryStatus, refetch } = useQuery({
     queryKey: abiKey ? [abiKey] : ["no-abi-key"],
     queryFn: async () => {
       if (!abiKey) return null;
@@ -63,7 +63,15 @@ export default function useAbi(): UseAbiReturn {
   
   return {
     abi: data || manualAbi,
-    abiStatus: manualAbi ? "success" : status,
+    abiStatus: manualAbi 
+      ? "success" 
+      : queryStatus === "pending" 
+        ? "loading" 
+        : queryStatus === "success" 
+          ? "success" 
+          : queryStatus === "error" 
+            ? "error" 
+            : "idle",
     loadAbi,
     clearAbi
   };
@@ -72,7 +80,7 @@ export default function useAbi(): UseAbiReturn {
 // Helper function to get the appropriate Etherscan API URL based on chain ID
 function getEtherscanApiUrl(address: string, chainId: number): string {
   let baseUrl = "https://api.etherscan.io";
-  let apiKey = "YourEtherscanApiKey"; // In production, use an environment variable
+  const apiKey = import.meta.env.ETHERSCAN_API_KEY || ""; // Use the environment variable
   
   switch (chainId) {
     case 1: // Ethereum Mainnet

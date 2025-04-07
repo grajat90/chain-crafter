@@ -4,41 +4,51 @@
 
 @layer base {
   :root {
-    --background: 261 20% 8%;
+    --background: 225 25% 10%;
     --foreground: 0 0% 100%;
-    --card: 261 20% 12%;
+    --card: 225 22% 12%;
     --card-foreground: 0 0% 100%;
-    --popover: 261 20% 12%;
+    --popover: 225 22% 12%;
     --popover-foreground: 0 0% 100%;
-    --primary: 262 80% 50%;
+    --primary: 230 85% 60%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 180 100% 60%;
-    --secondary-foreground: 261 20% 12%;
-    --muted: 261 15% 16%;
-    --muted-foreground: 0 0% 70%;
-    --accent: 315 70% 60%;
+    --secondary: 190 90% 62%;
+    --secondary-foreground: 225 25% 12%;
+    --muted: 225 15% 16%;
+    --muted-foreground: 210 10% 75%;
+    --accent: 280 80% 65%;
     --accent-foreground: 0 0% 100%;
-    --destructive: 0 100% 60%;
+    --destructive: 0 95% 65%;
     --destructive-foreground: 0 0% 100%;
-    --border: 261 20% 15%;
-    --input: 261 20% 14%;
-    --ring: 262 80% 50%;
+    --border: 225 20% 18%;
+    --input: 225 15% 14%;
+    --ring: 230 85% 60%;
     --radius: 0.75rem;
     
-    --chart-1: 262 80% 50%;
-    --chart-2: 315 70% 60%;
-    --chart-3: 180 100% 60%;
-    --chart-4: 0 100% 60%;
-    --chart-5: 135 96% 46%;
+    --success: 142 70% 45%;
+    --warning: 38 92% 50%;
+    --info: 210 80% 60%;
     
-    --sidebar-background: 261 20% 8%;
+    --chart-1: 230 85% 60%;
+    --chart-2: 280 80% 65%;
+    --chart-3: 190 90% 62%;
+    --chart-4: 0 95% 65%;
+    --chart-5: 142 70% 45%;
+    
+    --ethereum: 210 90% 60%;
+    --polygon: 280 80% 65%;
+    --optimism: 0 95% 65%;
+    --arbitrum: 142 70% 45%;
+    --base: 190 90% 62%;
+    
+    --sidebar-background: 225 25% 10%;
     --sidebar-foreground: 0 0% 100%;
-    --sidebar-primary: 262 80% 50%;
+    --sidebar-primary: 230 85% 60%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 315 70% 60%;
+    --sidebar-accent: 280 80% 65%;
     --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 261 20% 15%;
-    --sidebar-ring: 262 80% 50%;
+    --sidebar-border: 225 20% 18%;
+    --sidebar-ring: 230 85% 60%;
   }
   
   * {

@@ -16,34 +16,31 @@ import {
 // Project ID for WalletConnect (replace with a proper ID in production)
 const projectId = 'YOUR_PROJECT_ID';
 
-// Define our chains
-export const chains = [mainnet, polygon, optimism, arbitrum, base];
+// Define chain set
+export const chainSet = [mainnet, polygon, optimism, arbitrum, base];
 
 // Setup default wallets configuration
 const { wallets } = getDefaultWallets({
   appName: 'BlockQuery',
-  projectId,
-  chains,
+  projectId: projectId,
 });
 
-// Create Wagmi config with HTTP transport
+// Create Wagmi config
 export const wagmiConfig = createConfig({
-  chains,
+  chains: chainSet,
   transports: {
     [mainnet.id]: http(),
     [polygon.id]: http(),
     [optimism.id]: http(),
     [arbitrum.id]: http(),
     [base.id]: http(),
-  },
-  ssr: true,
-  wallets: [...wallets],
+  }
 });
 
 // Custom RainbowKit theme with vibrant colors
 export const customTheme = darkTheme({
-  accentColor: '#8A2BE2', // Primary purple
-  accentColorForeground: 'white',
+  accentColor: 'hsl(var(--primary))', // Use our primary color
+  accentColorForeground: 'hsl(var(--primary-foreground))',
   borderRadius: 'medium',
   fontStack: 'system',
 });
