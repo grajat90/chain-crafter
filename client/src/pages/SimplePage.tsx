@@ -64,128 +64,77 @@ export default function SimplePage() {
   
   return (
     <div className="min-h-screen bg-background flex flex-col">
+      {/* Header */}
       <header className="border-b">
-        <div className="container py-4 flex justify-between items-center">
+        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-4 flex justify-between items-center">
           <div className="flex items-center space-x-2">
-            <Zap className="text-primary h-6 w-6" />
-            <h1 className="text-2xl font-bold text-foreground">BlockQuery</h1>
+            <Zap className="text-primary h-5 w-5" />
+            <h1 className="text-xl font-bold text-foreground">Smart Contract Explorer</h1>
           </div>
-          <Button variant="default">
-            Connect Wallet
-          </Button>
+          <div className="flex items-center gap-3">
+            <div className="hidden md:flex items-center gap-2 bg-muted/50 py-1 px-2 rounded-full">
+              <div className="w-2 h-2 rounded-full bg-blue-500"></div>
+              <span className="text-sm">Ethereum</span>
+            </div>
+            <Button variant="outline" size="sm" className="h-9">
+              Connect Wallet
+            </Button>
+          </div>
         </div>
       </header>
       
-      <main className="container py-6 flex-1 grid grid-cols-1 md:grid-cols-12 gap-6">
-        <div className="md:col-span-7 space-y-6">
-          <Card className="overflow-hidden animate-in fade-in-50 duration-500">
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <Activity className="h-5 w-5 text-primary" />
-                <span>Network & Contract</span>
-              </CardTitle>
-              <CardDescription>Select a blockchain network and enter a contract address</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <label className="text-sm font-medium mb-2 block">Network</label>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
-                  {networks.map(network => (
-                    <Badge 
-                      key={network.id}
-                      className={`${selectedNetwork === network.id ? network.color : 'bg-muted'} hover:${network.color} cursor-pointer px-3 py-1 h-8 flex items-center justify-center transition-colors`}
-                      onClick={() => setSelectedNetwork(network.id)}
-                    >
-                      {network.name}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-              
-              <div className="space-y-2">
-                <label className="text-sm font-medium block">Contract Address</label>
-                <div className="flex space-x-2">
-                  <div className="flex-1">
-                    <Input 
-                      placeholder="0x..." 
-                      value={contractAddress}
-                      onChange={(e) => setContractAddress(e.target.value)}
-                      className="font-mono"
-                    />
-                  </div>
-                  <Select>
-                    <SelectTrigger className="w-[180px]">
-                      <SelectValue placeholder="Popular contracts" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="uniswap">Uniswap V3</SelectItem>
-                      <SelectItem value="aave">Aave V3</SelectItem>
-                      <SelectItem value="usdc">USDC</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <Button 
-                  className="w-full mt-3"
-                  onClick={loadContract}
-                >
-                  Load Contract
-                </Button>
-              </div>
-              
-              <div className="flex items-center justify-between pt-2">
-                <Button 
-                  variant="ghost" 
-                  className="text-xs flex items-center gap-1"
-                  onClick={() => setShowAdvanced(!showAdvanced)}
-                >
-                  Advanced Options
-                  <ChevronDown className={`h-4 w-4 transition-transform ${showAdvanced ? 'transform rotate-180' : ''}`} />
-                </Button>
-              </div>
-              
-              {showAdvanced && (
-                <div className="animate-in fade-in-50 slide-in-from-top-5 duration-300 space-y-3 rounded-md bg-muted/50 p-3">
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="space-y-1">
-                      <Label htmlFor="blockNumber" className="text-xs">Block Number</Label>
-                      <Input id="blockNumber" placeholder="latest" className="h-8 text-xs font-mono" />
-                    </div>
-                    <div className="space-y-1">
-                      <Label htmlFor="gasLimit" className="text-xs">Gas Limit</Label>
-                      <Input id="gasLimit" placeholder="auto" className="h-8 text-xs font-mono" />
-                    </div>
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="customCall" className="text-xs">Custom Sender</Label>
-                    <Input id="customCall" placeholder="0x..." className="h-8 text-xs font-mono" />
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-          
-          <Card className="animate-in fade-in-50 duration-500 delay-100">
-            <CardHeader className="pb-0">
-              <Tabs defaultValue="read" value={activeTab} onValueChange={setActiveTab}>
-                <TabsList className="grid grid-cols-3">
-                  <TabsTrigger value="read" className="flex items-center gap-1">
-                    <Eye className="h-4 w-4" />
-                    <span>Read</span>
-                  </TabsTrigger>
-                  <TabsTrigger value="write" className="flex items-center gap-1">
-                    <Pencil className="h-4 w-4" />
-                    <span>Write</span>
-                  </TabsTrigger>
-                  <TabsTrigger value="simulate" className="flex items-center gap-1">
-                    <Play className="h-4 w-4" />
-                    <span>Simulate</span>
-                  </TabsTrigger>
+      {/* Main Content */}
+      <main className="flex-1 py-8">
+        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr,1fr] gap-8">
+            {/* Left Panel */}
+            <div>
+              {/* Action Tabs */}
+              <Tabs defaultValue="read" value={activeTab} onValueChange={setActiveTab} className="mb-6">
+                <TabsList className="grid grid-cols-3 mb-6">
+                  <TabsTrigger value="read">Read</TabsTrigger>
+                  <TabsTrigger value="write">Write</TabsTrigger>
+                  <TabsTrigger value="simulate">Simulate</TabsTrigger>
                 </TabsList>
               </Tabs>
-            </CardHeader>
-            <CardContent className="pt-6 space-y-4">
-              <div className="space-y-2">
-                <label className="text-sm font-medium block">Select Method</label>
+              
+              {/* Contract Address */}
+              <div className="space-y-1.5 mb-6">
+                <label className="text-sm font-medium">Contract Address</label>
+                <div className="relative">
+                  <Input 
+                    placeholder="0x..." 
+                    value={contractAddress}
+                    onChange={(e) => setContractAddress(e.target.value)}
+                    className="font-mono pr-10"
+                  />
+                  {contractAddress && (
+                    <Button 
+                      variant="ghost"
+                      size="sm"
+                      className="absolute right-2 top-1/2 transform -translate-y-1/2 h-6 w-6 p-0"
+                      onClick={() => setContractAddress('')}
+                    >
+                      <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M11.7816 4.03157C12.0062 3.80702 12.0062 3.44295 11.7816 3.2184C11.5571 2.99385 11.193 2.99385 10.9685 3.2184L7.50005 6.68682L4.03164 3.2184C3.80708 2.99385 3.44301 2.99385 3.21846 3.2184C2.99391 3.44295 2.99391 3.80702 3.21846 4.03157L6.68688 7.49999L3.21846 10.9684C2.99391 11.193 2.99391 11.557 3.21846 11.7816C3.44301 12.0061 3.80708 12.0061 4.03164 11.7816L7.50005 8.31316L10.9685 11.7816C11.193 12.0061 11.5571 12.0061 11.7816 11.7816C12.0062 11.557 12.0062 11.193 11.7816 10.9684L8.31322 7.49999L11.7816 4.03157Z" fill="currentColor" fillRule="evenodd" clipRule="evenodd"></path>
+                      </svg>
+                    </Button>
+                  )}
+                </div>
+              </div>
+              
+              {/* ABI Section */}
+              <div className="flex justify-between items-center mb-4">
+                <label className="text-sm font-medium">ABI</label>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-muted-foreground">Auto-fetch</span>
+                  <Switch id="auto-fetch" />
+                </div>
+              </div>
+              
+              {/* Function Selection */}
+              <div className="space-y-1.5 mb-6">
+                <label className="text-sm font-medium">Select Function</label>
                 <Select>
                   <SelectTrigger>
                     <SelectValue placeholder="Choose a function..." />
@@ -203,12 +152,45 @@ export default function SimplePage() {
                 </Select>
               </div>
               
-              <div className="space-y-2 pt-2">
-                <div className="flex items-center justify-between pb-1">
-                  <span className="text-sm font-medium">Parameters</span>
-                </div>
+              {/* Advanced Settings */}
+              <div className="mb-6">
+                <Button 
+                  variant="ghost" 
+                  className="flex w-full justify-between items-center px-2 py-1 h-auto"
+                  onClick={() => setShowAdvanced(!showAdvanced)}
+                >
+                  <span className="font-medium">Advanced Settings</span>
+                  <ChevronDown className={`h-4 w-4 transition-transform ${showAdvanced ? 'transform rotate-180' : ''}`} />
+                </Button>
                 
-                {contractAddress ? (
+                {showAdvanced && (
+                  <div className="animate-in fade-in-50 slide-in-from-top-5 duration-300 mt-3 space-y-3 rounded-md border p-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-1">
+                        <Label htmlFor="blockNumber" className="text-xs">Block Number</Label>
+                        <Input id="blockNumber" placeholder="latest" className="h-9 text-sm font-mono" />
+                      </div>
+                      <div className="space-y-1">
+                        <Label htmlFor="gasLimit" className="text-xs">Gas Limit</Label>
+                        <Input id="gasLimit" placeholder="auto" className="h-9 text-sm font-mono" />
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="customSender" className="text-xs">Custom Sender</Label>
+                      <Input id="customSender" placeholder="0x..." className="h-9 text-sm font-mono" />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="gasPrice" className="text-xs">Gas Price (gwei)</Label>
+                      <Input id="gasPrice" placeholder="Auto" className="h-9 text-sm font-mono" />
+                    </div>
+                  </div>
+                )}
+              </div>
+              
+              {/* Parameters Section */}
+              {contractAddress && (
+                <div className="space-y-4 border rounded-md p-4 mb-6">
+                  <h3 className="font-medium text-sm">Function Parameters</h3>
                   <div className="space-y-3">
                     <div className="space-y-1">
                       <Label htmlFor="param1" className="text-xs">address _to</Label>
@@ -219,34 +201,25 @@ export default function SimplePage() {
                       <Input id="param2" placeholder="1000000000000000000" className="font-mono" />
                     </div>
                   </div>
-                ) : (
-                  <div className="p-6 border rounded-md text-center text-muted-foreground">
-                    Enter a contract address and select a function to interact with
-                  </div>
-                )}
-              </div>
-            </CardContent>
-            <CardFooter>
-              <Button className="w-full" disabled={!contractAddress}>
-                {activeTab === 'read' ? 'Call Function' : 
-                 activeTab === 'write' ? 'Send Transaction' : 'Simulate Transaction'}
-              </Button>
-            </CardFooter>
-          </Card>
-        </div>
-        
-        <div className="md:col-span-5">
-          <Card className="h-full animate-in fade-in-50 duration-500 delay-200">
-            <CardHeader>
-              <div className="flex justify-between items-center">
-                <div>
-                  <CardTitle className="flex items-center space-x-2">
-                    <Code className="h-5 w-5 text-primary" />
-                    <span>Results</span>
-                  </CardTitle>
-                  <CardDescription>View response data and transaction details</CardDescription>
                 </div>
-                
+              )}
+              
+              {/* Execute Button */}
+              <Button 
+                className="w-full"
+                variant="default"
+                size="lg"
+                disabled={!contractAddress}
+              >
+                {activeTab === 'read' ? 'Execute Query' : 
+                activeTab === 'write' ? 'Send Transaction' : 'Simulate Transaction'}
+              </Button>
+            </div>
+            
+            {/* Right Panel - Results */}
+            <div>
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-lg font-medium">Results</h2>
                 <div className="flex items-center space-x-2">
                   <Button 
                     variant="outline" 
@@ -261,55 +234,58 @@ export default function SimplePage() {
                   </Button>
                 </div>
               </div>
-            </CardHeader>
-            <Separator />
-            <Tabs defaultValue="formatted" className="w-full">
-              <div className="pl-6 pt-2">
-                <TabsList className="h-9">
-                  <TabsTrigger value="formatted" className="text-xs">Formatted</TabsTrigger>
-                  <TabsTrigger value="raw" className="text-xs">Raw</TabsTrigger>
-                  <TabsTrigger value="debug" className="text-xs">Debug</TabsTrigger>
-                </TabsList>
+              
+              <div className="border rounded-lg overflow-hidden min-h-[500px]">
+                <Tabs defaultValue="formatted" className="w-full">
+                  <div className="bg-muted/30 px-4 py-2 border-b">
+                    <TabsList className="h-8 bg-transparent">
+                      <TabsTrigger value="formatted" className="text-xs h-7 px-3 rounded data-[state=active]:bg-background">Formatted</TabsTrigger>
+                      <TabsTrigger value="raw" className="text-xs h-7 px-3 rounded data-[state=active]:bg-background">Raw</TabsTrigger>
+                      <TabsTrigger value="debug" className="text-xs h-7 px-3 rounded data-[state=active]:bg-background">Debug</TabsTrigger>
+                    </TabsList>
+                  </div>
+                  
+                  <TabsContent value="formatted" className="mt-0 p-0">
+                    <div className="p-6 min-h-[450px]">
+                      <div className="text-center text-muted-foreground flex flex-col items-center justify-center h-full">
+                        <div className="mb-4 h-10 w-10 rounded-full bg-muted/50 flex items-center justify-center">
+                          <ArrowDown className="h-5 w-5 text-muted-foreground" />
+                        </div>
+                        <h3 className="text-lg font-medium mb-1">No Results Yet</h3>
+                        <p className="text-sm text-muted-foreground max-w-md">
+                          Configure your request parameters and execute a query to 
+                          see results here.
+                        </p>
+                      </div>
+                    </div>
+                  </TabsContent>
+                  
+                  <TabsContent value="raw" className="mt-0 p-0">
+                    <div className="p-6 min-h-[450px]">
+                      <div className="text-center text-muted-foreground flex flex-col items-center justify-center h-full">
+                        <p>Raw response data will appear here</p>
+                      </div>
+                    </div>
+                  </TabsContent>
+                  
+                  <TabsContent value="debug" className="mt-0 p-0">
+                    <div className="p-6 min-h-[450px]">
+                      <div className="text-center text-muted-foreground flex flex-col items-center justify-center h-full">
+                        <p>Debug information will appear here after execution</p>
+                      </div>
+                    </div>
+                  </TabsContent>
+                </Tabs>
               </div>
-              
-              <TabsContent value="formatted" className="mt-0 p-0">
-                <CardContent className="pt-4">
-                  <div className="rounded-md bg-muted/50 p-4 h-[450px] overflow-auto font-mono text-sm">
-                    <div className="text-center text-muted-foreground flex flex-col items-center justify-center h-full">
-                      <ArrowDown className="h-6 w-6 text-muted-foreground mb-2" />
-                      <p>Execute a contract call to see results here</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </TabsContent>
-              
-              <TabsContent value="raw" className="mt-0 p-0">
-                <CardContent className="pt-4">
-                  <Textarea 
-                    readOnly 
-                    className="font-mono text-xs h-[450px] bg-muted/50" 
-                    placeholder="Raw response data will appear here..."
-                  />
-                </CardContent>
-              </TabsContent>
-              
-              <TabsContent value="debug" className="mt-0 p-0">
-                <CardContent className="pt-4">
-                  <div className="rounded-md bg-muted/50 p-4 h-[450px] overflow-auto font-mono text-xs">
-                    <div className="text-center text-muted-foreground flex flex-col items-center justify-center h-full">
-                      <p>Debug information will appear here after execution</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </TabsContent>
-            </Tabs>
-          </Card>
+            </div>
+          </div>
         </div>
       </main>
       
-      <footer className="border-t py-4 mt-8">
-        <div className="container flex justify-between items-center text-sm text-muted-foreground">
-          <div>BlockQuery • A Postman-like Interface for Blockchain Engineers</div>
+      {/* Footer */}
+      <footer className="border-t py-4">
+        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 flex justify-between items-center text-sm text-muted-foreground">
+          <div>Smart Contract Explorer • A Postman-like Interface for Blockchain Engineers</div>
           <div className="flex items-center space-x-4">
             <a href="#" className="hover:text-primary transition-colors">Docs</a>
             <a href="https://github.com" target="_blank" rel="noopener" className="hover:text-primary transition-colors">GitHub</a>
