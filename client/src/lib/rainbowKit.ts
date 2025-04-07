@@ -17,7 +17,7 @@ import {
 const projectId = 'YOUR_PROJECT_ID';
 
 // Define chain set
-export const chainSet = [mainnet, polygon, optimism, arbitrum, base];
+export const chainSet = [mainnet, polygon, optimism, arbitrum, base] as const;
 
 // Setup default wallets configuration
 const { wallets } = getDefaultWallets({

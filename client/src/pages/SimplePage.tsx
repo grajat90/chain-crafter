@@ -158,26 +158,34 @@ export default function SimplePage() {
       await new Promise(resolve => setTimeout(resolve, 1000));
       
       // Create mock result based on the method and params
+      let mockData;
+      let mockDecodedValue;
+      
+      if (activeTab === 'read') {
+        if (selectedMethod.outputs?.length === 0) {
+          mockData = null;
+        } else if (selectedMethod.name === 'balanceOf') {
+          mockData = "1000000000000000000"; // 1 ETH in wei
+          mockDecodedValue = "1.0 ETH";
+        } else if (selectedMethod.name === 'totalSupply') {
+          mockData = "100000000000000000000000"; // 100,000 tokens
+          mockDecodedValue = "100,000";
+        } else if (selectedMethod.name === 'decimals') {
+          mockData = 18;
+          mockDecodedValue = "18";
+        } else {
+          mockData = "0x1234567890abcdef";
+          mockDecodedValue = "0x1234567890abcdef";
+        }
+      }
+      
       const mockResult: InteractionResult = {
         status: "success",
-        data: activeTab === 'read' 
-          ? selectedMethod.outputs?.length === 0 
-            ? null 
-            : selectedMethod.name === 'balanceOf' 
-              ? "1000000000000000000" // 1 ETH in wei
-              : selectedMethod.name === 'totalSupply' 
-                ? "100000000000000000000000" // 100,000 tokens
-                : selectedMethod.name === 'decimals' 
-                  ? 18 
-                  : "0x1234567890abcdef",
+        data: mockData,
         decoded: selectedMethod.outputs?.length 
           ? { 
               label: selectedMethod.outputs[0]?.name || "result", 
-              value: selectedMethod.name === 'balanceOf' 
-                ? "1.0 ETH" 
-                : selectedMethod.name === 'totalSupply' 
-                  ? "100,000" 
-                  : "0x1234567890abcdef"
+              value: mockDecodedValue
             }
           : undefined,
         requestInfo: {
