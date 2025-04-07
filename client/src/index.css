@@ -1,0 +1,110 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 261 20% 8%;
+    --foreground: 0 0% 100%;
+    --card: 261 20% 12%;
+    --card-foreground: 0 0% 100%;
+    --popover: 261 20% 12%;
+    --popover-foreground: 0 0% 100%;
+    --primary: 262 80% 50%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 180 100% 60%;
+    --secondary-foreground: 261 20% 12%;
+    --muted: 261 15% 16%;
+    --muted-foreground: 0 0% 70%;
+    --accent: 315 70% 60%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 100% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 261 20% 15%;
+    --input: 261 20% 14%;
+    --ring: 262 80% 50%;
+    --radius: 0.75rem;
+    
+    --chart-1: 262 80% 50%;
+    --chart-2: 315 70% 60%;
+    --chart-3: 180 100% 60%;
+    --chart-4: 0 100% 60%;
+    --chart-5: 135 96% 46%;
+    
+    --sidebar-background: 261 20% 8%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 262 80% 50%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 315 70% 60%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 261 20% 15%;
+    --sidebar-ring: 262 80% 50%;
+  }
+  
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+  
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    @apply bg-card;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    @apply bg-muted rounded-md;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-primary;
+  }
+  
+  /* Monospace font for code */
+  .font-mono {
+    font-family: 'Fira Code', monospace;
+  }
+  
+  /* Animation classes */
+  .animate-glow {
+    animation: glow 2s ease-in-out infinite;
+  }
+  
+  .animate-pulse-slow {
+    animation: pulse 2s ease-in-out infinite;
+  }
+  
+  @keyframes glow {
+    0%, 100% { box-shadow: 0 0 3px rgba(138, 43, 226, 0.3); }
+    50% { box-shadow: 0 0 10px rgba(138, 43, 226, 0.5); }
+  }
+  
+  .glassmorphism {
+    @apply bg-opacity-70 backdrop-blur-md border border-white/5;
+  }
+  
+  .method-tab.active {
+    @apply bg-gradient-to-r from-primary/20 to-primary/10 border-l-2 border-primary;
+  }
+  
+  .network-logo {
+    filter: grayscale(100%);
+    transition: all 0.3s ease;
+  }
+  
+  .network-option:hover .network-logo,
+  .network-option.active .network-logo {
+    filter: grayscale(0%);
+  }
+  
+  .code-block {
+    @apply bg-muted rounded-md p-4 overflow-x-auto;
+  }
+}
