@@ -106,13 +106,6 @@
     }
   }
   
-  /* Replit-style pop effect */
-  @keyframes pop {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.05); }
-    100% { transform: scale(1); }
-  }
-  
   .glassmorphism {
     @apply bg-opacity-80 backdrop-blur-md border border-primary/10 shadow-sm;
   }
@@ -139,13 +132,13 @@
   /* Buttons, inputs, and other interactive elements */
   /* Replit-style cards with soft shadows and rounded corners */
   .card {
-    @apply shadow-sm rounded-lg border border-border/40 bg-card;
+    @apply shadow-sm rounded-md border border-border/40 bg-card;
     transition: all 0.2s ease-in-out;
   }
   
   .card:hover {
-    @apply shadow-md border-primary/10;
-    transform: translateY(-1px);
+    @apply shadow-md border-primary/20;
+    filter: brightness(1.01);
   }
   
   /* Highlighted card (active state) */
@@ -181,17 +174,25 @@
   /* General button hover and active states */
   button:not([disabled]):hover, 
   .button:not(.button-disabled):hover {
-    @apply shadow-md transform scale-[1.02] transition-transform duration-150;
+    @apply shadow-md bg-opacity-90 transition-shadow duration-150;
+    filter: brightness(1.03);
   }
   
   button:not([disabled]):active,
   .button:not(.button-disabled):active {
-    @apply transform scale-[0.98] transition-transform duration-75;
+    @apply shadow-inner bg-opacity-100 transition-shadow duration-75;
+    filter: brightness(0.97);
   }
   
-  /* Replit-style pop animation for success actions */
-  .animate-pop {
-    animation: pop 0.3s ease-out;
+  /* Replit-style subtle highlight animation for success actions */
+  .animate-highlight {
+    animation: highlight 0.6s ease-out;
+  }
+  
+  @keyframes highlight {
+    0% { box-shadow: 0 0 0 1px rgba(var(--primary), 0.3); }
+    50% { box-shadow: 0 0 0 3px rgba(var(--primary), 0.2); }
+    100% { box-shadow: 0 0 0 1px rgba(var(--primary), 0.1); }
   }
   
   /* Replit-style focus indicator */

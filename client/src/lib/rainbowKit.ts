@@ -37,7 +37,7 @@ export const wagmiConfig = createConfig({
 export const customTheme = lightTheme({
   accentColor: 'hsl(265, 85%, 55%)',
   accentColorForeground: 'white',
-  borderRadius: 'large',
+  borderRadius: 'medium',
   fontStack: 'system',
   overlayBlur: 'small',
 });
