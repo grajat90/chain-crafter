@@ -19,6 +19,7 @@ import AbiInput from "@/components/AbiInput";
 import DynamicFunctionParameters from "@/components/DynamicFunctionParameters";
 import WalletConnectButton from "@/components/WalletConnectButton";
 import useAbi from "@/hooks/useAbi";
+import useContractInteraction from "@/hooks/useContractInteraction";
 import { RequestType, AbiFunction, InteractionResult, Chain } from "@/types";
 
 // Chain mappings (until we implement wagmi/viem)
@@ -154,6 +155,21 @@ export default function SimplePage() {
     setSelectedMethod(method);
   };
   
+  // Import useContractInteraction hook
+  const { executeRequest } = useContractInteraction({
+    contractAddress,
+    selectedMethod,
+    methodParams,
+    requestType: activeTab,
+    chainId: chainMappings[selectedNetwork]?.id,
+    advancedOptions: {
+      blockNumber,
+      gasLimit,
+      sender: customSender,
+      maxFeePerGas: gasPrice
+    }
+  });
+
   const executeQuery = async () => {
     if (!selectedMethod || !contractAddress) return;
     
@@ -161,73 +177,29 @@ export default function SimplePage() {
     setResult(null);
     
     try {
-      // In a real implementation, this would call viem/ethers.js methods
-      // For now, we'll simulate a response
+      // Execute the real contract interaction
+      const result = await executeRequest();
       
-      // Simulated delay for the demo
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // Create mock result based on the method and params
-      let mockData;
-      let mockDecodedValue: string = "";
-      
-      if (activeTab === 'read') {
-        if (selectedMethod.outputs?.length === 0) {
-          mockData = null;
-        } else if (selectedMethod.name === 'balanceOf') {
-          mockData = "1000000000000000000"; // 1 ETH in wei
-          mockDecodedValue = "1.0 ETH";
-        } else if (selectedMethod.name === 'totalSupply') {
-          mockData = "100000000000000000000000"; // 100,000 tokens
-          mockDecodedValue = "100,000";
-        } else if (selectedMethod.name === 'decimals') {
-          mockData = 18;
-          mockDecodedValue = "18";
-        } else {
-          mockData = "0x1234567890abcdef";
-          mockDecodedValue = "0x1234567890abcdef";
-        }
-      }
-      
-      const mockResult: InteractionResult = {
-        status: "success",
-        data: mockData,
-        decoded: selectedMethod.outputs?.length && mockDecodedValue
-          ? { 
-              label: selectedMethod.outputs[0]?.name || "result", 
-              value: mockDecodedValue
-            }
-          : undefined,
-        requestInfo: {
-          method: selectedMethod.name,
-          contract: contractAddress,
-          parameters: methodParams,
-          network: selectedNetwork,
-          blockNumber: blockNumber || 'latest'
-        },
-        debug: {
-          callData: "0x23b872dd000000000000000000000000123456789012345678901234567890",
-          callType: activeTab,
-          gasUsed: "21000",
-          executionTime: "120ms"
-        }
-      };
-      
-      setResult(mockResult);
+      // Set the result
+      setResult(result);
       
       toast({
         title: "Query executed successfully",
         description: `Function "${selectedMethod.name}" was called.`,
       });
     } catch (error) {
+      console.error("Contract execution error:", error);
+      
+      // Create error result
       setResult({
         status: "error",
         error: error instanceof Error ? error.message : "Unknown error occurred",
         requestInfo: {
-          method: selectedMethod.name,
+          method: selectedMethod?.name,
           contract: contractAddress,
           parameters: methodParams,
-          network: selectedNetwork
+          network: selectedNetwork,
+          blockNumber: blockNumber || 'latest'
         }
       });
       

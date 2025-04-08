@@ -37,19 +37,63 @@ export function formatTokenAmount(amount: bigint, decimals: number = 18): string
 export function formatResult(result: any): string {
   if (result === null || result === undefined) return 'null';
   
+  // Handle BigInt values
   if (typeof result === 'bigint') {
+    // For likely token amounts (big numbers), try to format them
+    if (result > 1000000000000000n) {  // > 0.001 ETH
+      return `${result.toString()} (${formatTokenAmount(result)} ETH)`;
+    }
     return result.toString();
   }
   
+  // Handle arrays with possible bigint values
   if (Array.isArray(result)) {
-    return JSON.stringify(result, (_, value) => 
-      typeof value === 'bigint' ? value.toString() : value, 2);
+    try {
+      // Format each item in the array
+      const formattedArray = result.map(item => {
+        if (typeof item === 'bigint') return item.toString();
+        if (typeof item === 'object' && item !== null) return '(Object)';
+        return item;
+      });
+      
+      // For small arrays, display items directly
+      if (result.length <= 5) {
+        return JSON.stringify(formattedArray, null, 2);
+      }
+      
+      // For large arrays, show summary and first few items
+      return `Array(${result.length}) ${JSON.stringify(formattedArray.slice(0, 3), null, 2)}...`;
+    } catch (error) {
+      return `Array(${result.length}) [Unable to display]`;
+    }
   }
   
+  // Handle bytes/hexadecimal data - common in blockchain
+  if (typeof result === 'string' && result.startsWith('0x')) {
+    // If it looks like an address (typical length)
+    if (result.length === 42) {
+      return `${result} (Address: ${shortenAddress(result)})`;
+    }
+    
+    // For shorter hex values, show as is
+    if (result.length <= 18) {
+      return result;
+    }
+    
+    // For longer hex data, abbreviate
+    return `${result.substring(0, 10)}...${result.substring(result.length - 8)} (${Math.floor((result.length - 2) / 2)} bytes)`;
+  }
+  
+  // Handle other objects
   if (typeof result === 'object') {
-    return JSON.stringify(result, (_, value) => 
-      typeof value === 'bigint' ? value.toString() : value, 2);
+    try {
+      return JSON.stringify(result, (_, value) => 
+        typeof value === 'bigint' ? value.toString() : value, 2);
+    } catch (error) {
+      return '[Complex Object]';
+    }
   }
   
+  // Default handling for other types
   return String(result);
 }

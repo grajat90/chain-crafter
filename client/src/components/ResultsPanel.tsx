@@ -127,17 +127,45 @@ function ResultContent({
       </motion.div>
 
       {/* Result Data (only for success) */}
-      {result.status === "success" && result.data && (
+      {result.status === "success" && result.data !== undefined && (
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, delay: 0.1 }}
         >
           <h3 className="text-sm text-gray-400 mb-2">Result Data</h3>
-          <div className="code-block font-mono text-sm">
+          <div className="code-block font-mono text-sm p-4 rounded-lg bg-muted">
             <pre>
-              {formatResult(result.data)}
+              {typeof result.data === 'bigint' 
+                ? result.data.toString()
+                : Array.isArray(result.data) 
+                  ? JSON.stringify(result.data.map(item => typeof item === 'bigint' ? item.toString() : item), null, 2)
+                  : formatResult(result.data)}
             </pre>
+          </div>
+        </motion.div>
+      )}
+      
+      {/* Transaction Hash (for write operations) */}
+      {result.status === "success" && result.hash && (
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.15 }}
+        >
+          <h3 className="text-sm text-gray-400 mb-2">Transaction Hash</h3>
+          <div className="bg-muted p-4 rounded-lg">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-sm break-all">{result.hash}</span>
+              <a 
+                href={`https://${result.requestInfo.network === 'Ethereum Mainnet' ? '' : result.requestInfo.network.split(' ')[0].toLowerCase() + '.'}etherscan.io/tx/${result.hash}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary hover:text-primary/80 ml-2 flex-shrink-0"
+              >
+                <i className="ri-external-link-line"></i>
+              </a>
+            </div>
           </div>
         </motion.div>
       )}
@@ -249,13 +277,42 @@ function DebugContent({ result }: { result: InteractionResult }) {
 }
 
 function RawContent({ result }: { result: InteractionResult }) {
+  // Create a replacer function to handle BigInt values and circular references
+  const jsonReplacer = (key: string, value: any): any => {
+    if (typeof value === 'bigint') {
+      return `BigInt(${value.toString()})`;
+    }
+    
+    // Handle undefined values
+    if (value === undefined) {
+      return 'undefined';
+    }
+    
+    // Handle functions
+    if (typeof value === 'function') {
+      return '[Function]';
+    }
+    
+    // Handle arrays with BigInt values
+    if (Array.isArray(value)) {
+      return value.map(item => 
+        typeof item === 'bigint' ? `BigInt(${item.toString()})` : item
+      );
+    }
+    
+    return value;
+  };
+  
+  // Create the raw data object with all available result properties
   const rawData = {
     status: result.status,
-    ...(result.data && { data: result.data }),
+    ...(result.data !== undefined && { data: result.data }),
     ...(result.error && { error: result.error }),
     requestInfo: result.requestInfo,
     ...(result.hash && { hash: result.hash }),
-    ...(result.receipt && { receipt: result.receipt })
+    ...(result.receipt && { receipt: result.receipt }),
+    ...(result.decoded && { decoded: result.decoded }),
+    ...(result.debug && { debug: result.debug })
   };
   
   return (
@@ -266,9 +323,8 @@ function RawContent({ result }: { result: InteractionResult }) {
       className="space-y-4"
     >
       <h3 className="text-sm text-gray-400 mb-2">Raw Response</h3>
-      <div className="code-block font-mono text-sm overflow-x-auto">
-        <pre>{JSON.stringify(rawData, (_, value) => 
-          typeof value === 'bigint' ? value.toString() : value, 2)}</pre>
+      <div className="code-block font-mono text-sm overflow-x-auto p-4 rounded-lg bg-muted">
+        <pre>{JSON.stringify(rawData, jsonReplacer, 2)}</pre>
       </div>
     </motion.div>
   );
