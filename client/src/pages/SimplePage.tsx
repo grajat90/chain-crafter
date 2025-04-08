@@ -96,7 +96,23 @@ export default function SimplePage() {
   const handleCopyClick = () => {
     if (result) {
       try {
-        navigator.clipboard.writeText(JSON.stringify(result, null, 2));
+        // Create a temporary textarea element
+        const textarea = document.createElement('textarea');
+        textarea.value = JSON.stringify(result, null, 2);
+        
+        // Make the textarea hidden but part of the document
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        
+        // Select and copy the text
+        textarea.select();
+        document.execCommand('copy');
+        
+        // Clean up
+        document.body.removeChild(textarea);
+        
+        // Visual feedback
         setCopying(true);
         toast({
           title: "Copied to clipboard",
@@ -604,7 +620,40 @@ export default function SimplePage() {
                                     <div className="text-sm text-muted-foreground mb-1">
                                       Result:
                                     </div>
-                                    <div className="text-lg font-mono break-all">
+                                    <div className="text-lg font-mono break-all relative group">
+                                      <Button 
+                                        variant="ghost" 
+                                        size="sm" 
+                                        className="h-6 w-6 p-0 absolute right-0 top-0 opacity-0 group-hover:opacity-100" 
+                                        onClick={() => {
+                                          try {
+                                            const textarea = document.createElement('textarea');
+                                            textarea.value = String(result.data);
+                                            
+                                            textarea.style.position = 'fixed';
+                                            textarea.style.opacity = '0';
+                                            document.body.appendChild(textarea);
+                                            
+                                            textarea.select();
+                                            document.execCommand('copy');
+                                            
+                                            document.body.removeChild(textarea);
+                                            
+                                            toast({
+                                              title: "Copied to clipboard",
+                                              description: "The result data has been copied.",
+                                            });
+                                          } catch (error) {
+                                            toast({
+                                              title: "Copy failed",
+                                              description: "Could not copy to clipboard.",
+                                              variant: "destructive",
+                                            });
+                                          }
+                                        }}
+                                      >
+                                        <Copy className="h-3 w-3" />
+                                      </Button>
                                       {String(result.data)}
                                     </div>
                                   </div>
@@ -685,9 +734,44 @@ export default function SimplePage() {
                   <TabsContent value="raw" className="mt-0 p-0">
                     <div className="p-6 min-h-[450px]">
                       {result ? (
-                        <pre className="font-mono text-xs whitespace-pre-wrap bg-muted/50 p-4 rounded-md overflow-auto h-[450px]">
-                          {formatJson(result)}
-                        </pre>
+                        <div className="relative group">
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            className="h-6 w-6 p-0 absolute right-2 top-2 opacity-0 group-hover:opacity-100 z-10 bg-background/80" 
+                            onClick={() => {
+                              try {
+                                const textarea = document.createElement('textarea');
+                                textarea.value = formatJson(result);
+                                
+                                textarea.style.position = 'fixed';
+                                textarea.style.opacity = '0';
+                                document.body.appendChild(textarea);
+                                
+                                textarea.select();
+                                document.execCommand('copy');
+                                
+                                document.body.removeChild(textarea);
+                                
+                                toast({
+                                  title: "Copied to clipboard",
+                                  description: "The raw data has been copied.",
+                                });
+                              } catch (error) {
+                                toast({
+                                  title: "Copy failed",
+                                  description: "Could not copy to clipboard.",
+                                  variant: "destructive",
+                                });
+                              }
+                            }}
+                          >
+                            <Copy className="h-3 w-3" />
+                          </Button>
+                          <pre className="font-mono text-xs whitespace-pre-wrap bg-muted/50 p-4 rounded-md overflow-auto h-[450px]">
+                            {formatJson(result)}
+                          </pre>
+                        </div>
                       ) : (
                         <div className="text-center text-muted-foreground flex flex-col items-center justify-center h-full">
                           <p>Raw response data will appear here</p>
@@ -701,7 +785,42 @@ export default function SimplePage() {
                       {result?.debug ? (
                         <div className="space-y-4">
                           <div className="rounded-md bg-muted/50 p-4">
-                            <h4 className="text-sm font-medium mb-2">Call Data</h4>
+                            <div className="flex justify-between items-center mb-2">
+                              <h4 className="text-sm font-medium">Call Data</h4>
+                              <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                className="h-6 w-6 p-0" 
+                                onClick={() => {
+                                  try {
+                                    const textarea = document.createElement('textarea');
+                                    textarea.value = result.debug.callData;
+                                    
+                                    textarea.style.position = 'fixed';
+                                    textarea.style.opacity = '0';
+                                    document.body.appendChild(textarea);
+                                    
+                                    textarea.select();
+                                    document.execCommand('copy');
+                                    
+                                    document.body.removeChild(textarea);
+                                    
+                                    toast({
+                                      title: "Copied to clipboard",
+                                      description: "The call data has been copied.",
+                                    });
+                                  } catch (error) {
+                                    toast({
+                                      title: "Copy failed",
+                                      description: "Could not copy to clipboard.",
+                                      variant: "destructive",
+                                    });
+                                  }
+                                }}
+                              >
+                                <Copy className="h-3 w-3" />
+                              </Button>
+                            </div>
                             <pre className="font-mono text-xs overflow-auto">{result.debug.callData}</pre>
                           </div>
                           
