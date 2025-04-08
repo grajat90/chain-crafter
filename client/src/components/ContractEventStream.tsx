@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import useWebSocket, { WebSocketMessage } from '../hooks/useWebSocket';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
@@ -6,7 +6,7 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Separator } from './ui/separator';
 import { ScrollArea } from './ui/scroll-area';
-import { AlertCircle, CheckCircle, Radio, X, Activity } from 'lucide-react';
+import { AlertCircle, CheckCircle, Radio, X, Activity, Zap } from 'lucide-react';
 import { shortenAddress } from '../lib/utils';
 
 interface ContractEventStreamProps {
@@ -93,12 +93,17 @@ export default function ContractEventStream({
   const renderEventMessage = (message: WebSocketMessage, index: number) => {
     if (message.type === 'watch-response') {
       return (
-        <div key={`event-${index}`} className="p-2 border border-primary/20 rounded-md bg-card/50 mb-2">
-          <p className="text-sm text-primary">
+        <div key={`event-${index}`} className="p-3 border rounded-md bg-muted/40 mb-3">
+          <div className="flex justify-between items-start">
+            <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 mb-2">
+              System
+            </Badge>
+            <p className="text-xs text-muted-foreground">
+              {new Date(message.timestamp).toLocaleTimeString()}
+            </p>
+          </div>
+          <p className="text-sm text-foreground">
             {message.message}
-          </p>
-          <p className="text-xs text-muted-foreground mt-1">
-            {new Date(message.timestamp).toLocaleTimeString()}
           </p>
         </div>
       );
@@ -107,31 +112,31 @@ export default function ContractEventStream({
     if (message.type === 'contract-update') {
       const { data, contractAddress, timestamp } = message;
       return (
-        <div key={`event-${index}`} className="p-2 border border-primary/20 rounded-md bg-card/50 mb-2 overflow-hidden">
-          <div className="flex justify-between items-start">
-            <Badge className="mb-1">{data.eventType}</Badge>
+        <div key={`event-${index}`} className="p-3 border rounded-md bg-card mb-3 overflow-hidden">
+          <div className="flex justify-between items-start mb-2">
+            <Badge className="bg-primary/80">{data.eventType}</Badge>
             <p className="text-xs text-muted-foreground">
               {new Date(timestamp).toLocaleTimeString()}
             </p>
           </div>
           
-          <div className="mt-1 grid grid-cols-2 gap-x-2 gap-y-1">
-            <p className="text-xs font-medium">Contract:</p>
-            <p className="text-xs text-muted-foreground overflow-hidden text-ellipsis">
+          <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5">
+            <p className="text-xs font-medium text-muted-foreground">Contract:</p>
+            <p className="text-xs font-mono overflow-hidden text-ellipsis">
               {shortenAddress(contractAddress, 8)}
             </p>
             
-            {Object.entries(data).map(([key, value]) => (
+            {Object.entries(data).map(([key, value], i) => (
               key !== 'eventType' && (
-                <>
-                  <p key={`key-${key}`} className="text-xs font-medium">{key}:</p>
-                  <p key={`val-${key}`} className="text-xs text-muted-foreground overflow-hidden text-ellipsis">
+                <React.Fragment key={`param-${i}`}>
+                  <p className="text-xs font-medium text-muted-foreground">{key}:</p>
+                  <p className="text-xs font-mono overflow-hidden text-ellipsis">
                     {typeof value === 'string' && value.startsWith('0x') 
                       ? shortenAddress(value as string, 6) 
                       : String(value)
                     }
                   </p>
-                </>
+                </React.Fragment>
               )
             ))}
           </div>
@@ -143,85 +148,80 @@ export default function ContractEventStream({
   };
   
   return (
-    <Card className="w-full max-w-xl mx-auto">
-      <CardHeader className="pb-3">
-        <div className="flex justify-between items-center">
-          <CardTitle className="text-xl flex items-center gap-2">
-            <Activity className="h-5 w-5" />
-            Contract Events
-          </CardTitle>
+    <div className="w-full">
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex gap-3 items-center">
           {renderStatusIndicator()}
+          {watchedContract && (
+            <Badge variant="secondary" className="font-mono text-xs">
+              {shortenAddress(watchedContract, 8)}
+            </Badge>
+          )}
         </div>
-        <CardDescription>
-          Real-time contract event monitoring via WebSocket
-        </CardDescription>
-      </CardHeader>
-      
-      <CardContent className="pb-0">
-        {/* Contract selection */}
-        <div className="flex gap-2 mb-4">
-          <Input
-            value={manualAddress}
-            onChange={(e) => setManualAddress(e.target.value)}
-            placeholder="Enter contract address to watch"
-            className="flex-1"
-          />
-          <Button 
-            onClick={handleWatchContract} 
-            disabled={status !== 'open' || !manualAddress || !manualAddress.startsWith('0x')}
-          >
-            Watch
-          </Button>
-        </div>
-        
-        {/* Currently watched contract */}
-        {watchedContract && (
-          <div className="mb-4 p-2 bg-muted/50 rounded-md">
-            <p className="text-sm text-muted-foreground">Currently watching:</p>
-            <p className="font-mono text-sm break-all">{watchedContract}</p>
-          </div>
-        )}
-        
-        {/* Error message display */}
-        {error && (
-          <div className="mb-4 p-2 bg-destructive/20 border border-destructive/50 rounded-md flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 text-destructive" />
-            <p className="text-sm text-destructive">{error.message}</p>
-          </div>
-        )}
-        
-        <Separator className="my-2" />
-        
-        {/* Events list */}
-        <div className="mb-4">
-          <p className="text-sm font-medium mb-2">Event Stream</p>
-          
-          <ScrollArea className="h-[300px] rounded-md border p-2">
-            {eventMessages.length > 0 ? (
-              eventMessages.map(renderEventMessage)
-            ) : (
-              <div className="flex flex-col items-center justify-center h-full text-center">
-                <p className="text-muted-foreground mb-2">No events yet</p>
-                <p className="text-xs text-muted-foreground">
-                  {status === 'open' 
-                    ? 'Waiting for contract events...' 
-                    : 'Connect to start receiving events'}
-                </p>
-              </div>
-            )}
-          </ScrollArea>
-        </div>
-      </CardContent>
-      
-      <CardFooter className="flex justify-between">
-        <Button variant="outline" size="sm" onClick={clearMessages} disabled={eventMessages.length === 0}>
+        <Button 
+          size="sm" 
+          variant="outline" 
+          onClick={clearMessages} 
+          disabled={eventMessages.length === 0}
+          className="h-8"
+        >
           Clear Events
         </Button>
+      </div>
+      
+      {/* Contract address input */}
+      <div className="flex gap-2 mb-6">
+        <Input
+          value={manualAddress}
+          onChange={(e) => setManualAddress(e.target.value)}
+          placeholder="Enter contract address to watch (0x...)"
+          className="flex-1"
+        />
+        <Button 
+          onClick={handleWatchContract} 
+          disabled={status !== 'open' || !manualAddress || !manualAddress.startsWith('0x')}
+          className="shrink-0"
+        >
+          Watch
+        </Button>
+      </div>
+      
+      {/* Error message display */}
+      {error && (
+        <div className="mb-4 p-3 bg-destructive/10 border border-destructive/30 rounded-md flex items-center gap-2">
+          <AlertCircle className="h-4 w-4 text-destructive" />
+          <p className="text-sm text-destructive">{error.message}</p>
+        </div>
+      )}
+      
+      {/* Events list */}
+      <div>
+        <div className="flex justify-between items-center mb-2">
+          <h3 className="text-sm font-medium">Event Stream</h3>
+          <p className="text-xs text-muted-foreground">
+            {status === 'open' ? 'Connected to WebSocket server' : 'Not connected'}
+          </p>
+        </div>
         
-        <p className="text-xs text-muted-foreground">
-          {status === 'open' ? 'Connected to WebSocket server' : 'Not connected'}
-        </p>
-      </CardFooter>
-    </Card>
+        <ScrollArea className="h-[320px] rounded-md border p-3">
+          {eventMessages.length > 0 ? (
+            eventMessages.map(renderEventMessage)
+          ) : (
+            <div className="flex flex-col items-center justify-center h-full text-center p-6">
+              <Activity className="h-10 w-10 text-muted-foreground/30 mb-4" />
+              <p className="text-muted-foreground mb-2">No events received yet</p>
+              <p className="text-xs text-muted-foreground max-w-[280px]">
+                {status === 'open' 
+                  ? watchedContract 
+                    ? 'Waiting for contract events...' 
+                    : 'Enter a contract address above and click "Watch"'
+                  : 'WebSocket not connected. Please refresh the page if this persists.'
+                }
+              </p>
+            </div>
+          )}
+        </ScrollArea>
+      </div>
+    </div>
   );
 }

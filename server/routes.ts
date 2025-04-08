@@ -3,9 +3,64 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { WebSocketServer, WebSocket } from 'ws';
 
+// Rate limiter for Etherscan API (5 requests per second, 100,000 daily)
+type RateLimiterOptions = {
+  requestsPerSecond: number;
+  maxDailyRequests: number;
+};
+
+class EtherscanRateLimiter {
+  private requestTimestamps: number[] = [];
+  private dailyRequestCount: number = 0;
+  private dailyResetTimestamp: number = Date.now();
+  private readonly requestsPerSecond: number;
+  private readonly maxDailyRequests: number;
+  
+  constructor(options: RateLimiterOptions) {
+    this.requestsPerSecond = options.requestsPerSecond;
+    this.maxDailyRequests = options.maxDailyRequests;
+  }
+  
+  canMakeRequest(): boolean {
+    const now = Date.now();
+    
+    // Reset daily count if it's a new day
+    if (now - this.dailyResetTimestamp > 24 * 60 * 60 * 1000) {
+      this.dailyRequestCount = 0;
+      this.dailyResetTimestamp = now;
+    }
+    
+    // Check if daily limit reached
+    if (this.dailyRequestCount >= this.maxDailyRequests) {
+      console.warn('Daily Etherscan API request limit reached');
+      return false;
+    }
+    
+    // Remove timestamps older than 1 second
+    this.requestTimestamps = this.requestTimestamps.filter(
+      timestamp => now - timestamp < 1000
+    );
+    
+    // Check if per-second limit reached
+    return this.requestTimestamps.length < this.requestsPerSecond;
+  }
+  
+  trackRequest(): void {
+    const now = Date.now();
+    this.requestTimestamps.push(now);
+    this.dailyRequestCount++;
+  }
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Create HTTP server
   const httpServer = createServer(app);
+  
+  // Initialize rate limiter for Etherscan APIs (5 req/sec, 100,000 daily)
+  const rateLimiter = new EtherscanRateLimiter({
+    requestsPerSecond: 5,
+    maxDailyRequests: 100000
+  });
   
   // Setup WebSocket server on a distinct path to avoid conflict with Vite's HMR
   const wss = new WebSocketServer({ 
@@ -174,6 +229,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const apiUrl = `${baseUrl}/api?module=contract&action=getabi&address=${address}&apikey=${apiKey}`;
       
       console.log(`Fetching ABI for ${address} on chain ${chainId}`);
+      
+      // Check rate limits before making request
+      if (!rateLimiter.canMakeRequest()) {
+        console.warn(`Rate limit exceeded for ${apiName} API`);
+        return res.status(429).json({
+          status: "0",
+          message: `Rate limit exceeded for ${apiName} API. Please try again later.`
+        });
+      }
+      
+      // Track this request against our rate limits
+      rateLimiter.trackRequest();
       
       // Set a timeout for the fetch request
       const controller = new AbortController();
