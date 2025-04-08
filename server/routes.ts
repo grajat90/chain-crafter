@@ -8,9 +8,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { chainId, address } = req.params;
       
+      if (!address || !address.startsWith('0x') || address.length !== 42) {
+        return res.status(400).json({
+          status: "0",
+          message: "Invalid contract address format"
+        });
+      }
+      
+      // Check if we have API key
+      const apiKey = process.env.ETHERSCAN_API_KEY || "";
+      if (!apiKey) {
+        console.warn('ETHERSCAN_API_KEY not found in environment variables');
+      }
+      
       // Determine Etherscan API based on chain ID
       let baseUrl = "https://api.etherscan.io";
-      let apiKey = process.env.ETHERSCAN_API_KEY || "YourApiKeyToken";
       
       switch (chainId) {
         case "1": // Ethereum Mainnet
@@ -34,13 +46,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const apiUrl = `${baseUrl}/api?module=contract&action=getabi&address=${address}&apikey=${apiKey}`;
       
+      console.log(`Fetching ABI for ${address} on chain ${chainId}`);
       const response = await fetch(apiUrl);
+      
+      if (!response.ok) {
+        console.error(`API request failed with status ${response.status}`);
+        return res.status(response.status).json({
+          status: "0",
+          message: `Etherscan API returned ${response.status}: ${response.statusText}`
+        });
+      }
+      
       const data = await response.json();
+      
+      // Add debug data in development
+      if (process.env.NODE_ENV !== 'production') {
+        console.log('ABI fetch response:', {
+          status: data.status,
+          message: data.message,
+          hasResult: !!data.result,
+          url: apiUrl.replace(apiKey, '[REDACTED]')
+        });
+      }
       
       res.json(data);
     } catch (error) {
       console.error('Error fetching ABI:', error);
-      res.status(500).json({ error: 'Failed to fetch ABI' });
+      res.status(500).json({ 
+        status: "0",
+        message: error instanceof Error ? error.message : 'Failed to fetch ABI' 
+      });
     }
   });
 
