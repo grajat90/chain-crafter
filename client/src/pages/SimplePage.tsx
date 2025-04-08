@@ -17,6 +17,7 @@ import {
 
 import AbiInput from "@/components/AbiInput";
 import DynamicFunctionParameters from "@/components/DynamicFunctionParameters";
+import WalletConnectButton from "@/components/WalletConnectButton";
 import useAbi from "@/hooks/useAbi";
 import { RequestType, AbiFunction, InteractionResult, Chain } from "@/types";
 
@@ -263,9 +264,7 @@ export default function SimplePage() {
               <div className="w-2 h-2 rounded-full" style={{ background: chainMappings[selectedNetwork]?.color }}></div>
               <span className="text-sm capitalize">{selectedNetwork}</span>
             </div>
-            <Button variant="outline" size="sm" className="h-9">
-              Connect Wallet
-            </Button>
+            <WalletConnectButton />
           </div>
         </div>
       </header>
