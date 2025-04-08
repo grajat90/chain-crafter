@@ -92,8 +92,25 @@
   }
   
   @keyframes glow {
-    0%, 100% { box-shadow: 0 0 3px rgba(236, 72, 153, 0.3); }
-    50% { box-shadow: 0 0 10px rgba(236, 72, 153, 0.5); }
+    0%, 100% { box-shadow: 0 0 3px hsla(265, 85%, 55%, 0.3); }
+    50% { box-shadow: 0 0 10px hsla(265, 85%, 55%, 0.5); }
+  }
+  
+  /* Replit-style shimmer effect for buttons */
+  @keyframes shimmer {
+    0% {
+      background-position: -100% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
+  
+  /* Replit-style pop effect */
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
   }
   
   .glassmorphism {
@@ -118,14 +135,86 @@
     @apply bg-muted rounded-md p-4 overflow-x-auto shadow-sm border border-muted/60;
   }
   
-  /* Add subtle shadows to cards and inputs in light mode */
-  .card, .input, .select, .button, .textarea {
-    @apply shadow-sm;
+  /* Replit-style elements */
+  /* Buttons, inputs, and other interactive elements */
+  /* Replit-style cards with soft shadows and rounded corners */
+  .card {
+    @apply shadow-sm rounded-lg border border-border/40 bg-card;
+    transition: all 0.2s ease-in-out;
   }
   
-  /* Add subtle hover effects for interactive elements */
-  .button:not(.button-disabled):hover, 
-  .select:not(.select-disabled):hover {
-    @apply shadow-md transition-shadow duration-200;
+  .card:hover {
+    @apply shadow-md border-primary/10;
+    transform: translateY(-1px);
+  }
+  
+  /* Highlighted card (active state) */
+  .card-active {
+    @apply border-primary/30 shadow-md;
+    box-shadow: 0 0 0 1px rgba(var(--primary), 0.1), 
+                0 3px 10px rgba(var(--primary), 0.08);
+  }
+  
+  button, .button {
+    @apply rounded-md shadow-sm transition-all duration-150 relative overflow-hidden;
+  }
+  
+  /* Primary button with shimmer effect on hover */
+  button[data-variant="default"]:not([disabled]),
+  .button[data-variant="default"]:not(.button-disabled) {
+    @apply bg-gradient-to-r from-primary/90 to-primary;
+  }
+  
+  button[data-variant="default"]:not([disabled]):hover,
+  .button[data-variant="default"]:not(.button-disabled):hover {
+    @apply relative;
+  }
+  
+  button[data-variant="default"]:not([disabled]):hover::after,
+  .button[data-variant="default"]:not(.button-disabled):hover::after {
+    content: "";
+    @apply absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent;
+    animation: shimmer 1.5s infinite;
+    background-size: 200% 100%;
+  }
+  
+  /* General button hover and active states */
+  button:not([disabled]):hover, 
+  .button:not(.button-disabled):hover {
+    @apply shadow-md transform scale-[1.02] transition-transform duration-150;
+  }
+  
+  button:not([disabled]):active,
+  .button:not(.button-disabled):active {
+    @apply transform scale-[0.98] transition-transform duration-75;
+  }
+  
+  /* Replit-style pop animation for success actions */
+  .animate-pop {
+    animation: pop 0.3s ease-out;
+  }
+  
+  /* Replit-style focus indicator */
+  button:focus-visible, 
+  .button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    @apply outline-none ring-2 ring-primary/50 ring-offset-1;
+  }
+  
+  /* Smooth transitions */
+  a, button, input, select, textarea, .button, .card, .select {
+    @apply transition-all duration-200;
+  }
+  
+  /* Replit-style input and select fields */
+  input, select, textarea, .input, .select, .textarea {
+    @apply rounded-md shadow-sm border border-border/60;
+  }
+  
+  input:hover, select:hover, textarea:hover,
+  .input:hover, .select:hover, .textarea:hover {
+    @apply border-primary/30;
   }
 }

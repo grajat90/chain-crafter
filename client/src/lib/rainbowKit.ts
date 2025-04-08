@@ -1,5 +1,5 @@
 import '@rainbow-me/rainbowkit/styles.css';
-import { darkTheme, getDefaultWallets } from '@rainbow-me/rainbowkit';
+import { lightTheme, getDefaultWallets } from '@rainbow-me/rainbowkit';
 import { http, createConfig } from 'wagmi';
 import {
   mainnet,
@@ -34,10 +34,10 @@ export const wagmiConfig = createConfig({
 });
 
 // Custom RainbowKit theme with vibrant colors
-export const customTheme = darkTheme({
-  accentColor: 'hsl(var(--primary))',
-  accentColorForeground: 'hsl(var(--primary-foreground))',
-  borderRadius: 'medium',
+export const customTheme = lightTheme({
+  accentColor: 'hsl(265, 85%, 55%)',
+  accentColorForeground: 'white',
+  borderRadius: 'large',
   fontStack: 'system',
   overlayBlur: 'small',
 });
