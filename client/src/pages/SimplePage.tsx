@@ -19,7 +19,7 @@ import {
 import AbiInput from "@/components/AbiInput";
 import DynamicFunctionParameters from "@/components/DynamicFunctionParameters";
 import WalletConnectButton from "@/components/WalletConnectButton";
-import ContractEventStream from "@/components/ContractEventStream";
+
 import useAbi from "@/hooks/useAbi";
 import useContractInteraction from "@/hooks/useContractInteraction";
 import { RequestType, AbiFunction, InteractionResult, Chain } from "@/types";
@@ -727,26 +727,6 @@ export default function SimplePage() {
                 </Tabs>
               </div>
             </div>
-          </div>
-        </div>
-
-        {/* Real-time Events Section */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-8">
-          <div className="bg-card rounded-lg border shadow-sm p-6 mt-8">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-xl font-semibold flex items-center gap-2">
-                <Activity className="h-5 w-5 text-primary" />
-                Real-time Contract Events
-              </h2>
-              <Badge variant="outline" className="bg-muted/50">
-                <Zap className="h-3.5 w-3.5 mr-1 text-yellow-500" />
-                Live
-              </Badge>
-            </div>
-            <p className="text-muted-foreground mb-6">
-              Monitor smart contract events in real-time through WebSocket connection. Use the same contract address as above and click "Watch" to start monitoring.
-            </p>
-            <ContractEventStream contractAddress={contractAddress} />
           </div>
         </div>
       </main>
