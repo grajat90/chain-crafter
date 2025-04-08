@@ -12,12 +12,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { 
   Copy, Check, Code, ExternalLink, Activity, Eye, Pencil, 
-  Play, ArrowDown, ChevronDown, Zap, AlertCircle, Loader2
+  Play, ArrowDown, ChevronDown, Zap, AlertCircle, Loader2,
+  Radio, RefreshCcw
 } from "lucide-react";
 
 import AbiInput from "@/components/AbiInput";
 import DynamicFunctionParameters from "@/components/DynamicFunctionParameters";
 import WalletConnectButton from "@/components/WalletConnectButton";
+import ContractEventStream from "@/components/ContractEventStream";
 import useAbi from "@/hooks/useAbi";
 import useContractInteraction from "@/hooks/useContractInteraction";
 import { RequestType, AbiFunction, InteractionResult, Chain } from "@/types";
@@ -725,6 +727,18 @@ export default function SimplePage() {
                 </Tabs>
               </div>
             </div>
+          </div>
+          
+          {/* Real-time Events Section */}
+          <div className="mt-10 mb-6">
+            <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
+              <Activity className="h-5 w-5 text-primary" />
+              Real-time Contract Events
+            </h2>
+            <p className="text-muted-foreground mb-6">
+              Monitor contract events in real-time through WebSocket connection. Enter a contract address above and click "Watch" below.
+            </p>
+            <ContractEventStream contractAddress={contractAddress} />
           </div>
         </div>
       </main>

@@ -1,8 +1,113 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { WebSocketServer, WebSocket } from 'ws';
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Create HTTP server
+  const httpServer = createServer(app);
+  
+  // Setup WebSocket server on a distinct path to avoid conflict with Vite's HMR
+  const wss = new WebSocketServer({ 
+    server: httpServer, 
+    path: '/ws' 
+  });
+  
+  // Track active connections for broadcasting
+  const clients = new Set<WebSocket>();
+  
+  // WebSocket connection handler
+  wss.on('connection', (ws: WebSocket) => {
+    console.log('WebSocket client connected');
+    clients.add(ws);
+    
+    // Send a welcome message
+    if (ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({
+        type: 'connection',
+        message: 'Connected to Smart Contract Explorer WebSocket Server',
+        timestamp: new Date().toISOString()
+      }));
+    }
+    
+    // Handle incoming messages from client
+    ws.on('message', async (message: string) => {
+      try {
+        // Parse the incoming message
+        const data = JSON.parse(message.toString());
+        console.log('Received WebSocket message:', data);
+        
+        // Handle different message types
+        if (data.type === 'contract-watch') {
+          // For demo, acknowledge the watch request
+          if (ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({
+              type: 'watch-response',
+              contractAddress: data.contractAddress,
+              timestamp: new Date().toISOString(),
+              status: 'watching',
+              message: `Now watching contract ${data.contractAddress} for updates`
+            }));
+          }
+          
+          // Simulate real-time updates for demo purposes
+          // In a real app, this would subscribe to blockchain events
+          if (data.contractAddress) {
+            const sendMockUpdate = () => {
+              if (ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({
+                  type: 'contract-update',
+                  contractAddress: data.contractAddress,
+                  timestamp: new Date().toISOString(),
+                  data: {
+                    eventType: 'Transfer',
+                    from: '0x' + Math.random().toString(16).substring(2, 42),
+                    to: '0x' + Math.random().toString(16).substring(2, 42),
+                    value: Math.floor(Math.random() * 1000000) / 100
+                  }
+                }));
+              }
+            };
+            
+            // Send an update after 2 seconds for demo
+            setTimeout(sendMockUpdate, 2000);
+          }
+        }
+      } catch (error) {
+        console.error('Error processing WebSocket message:', error);
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({
+            type: 'error',
+            message: 'Error processing your request',
+            timestamp: new Date().toISOString()
+          }));
+        }
+      }
+    });
+    
+    // Handle disconnection
+    ws.on('close', () => {
+      console.log('WebSocket client disconnected');
+      clients.delete(ws);
+    });
+    
+    // Handle connection errors
+    ws.on('error', (error) => {
+      console.error('WebSocket error:', error);
+      clients.delete(ws);
+    });
+  });
+  
+  // Broadcast to all connected clients
+  const broadcast = (message: any) => {
+    const messageString = JSON.stringify(message);
+    clients.forEach(client => {
+      if (client.readyState === WebSocket.OPEN) {
+        client.send(messageString);
+      }
+    });
+  };
+
   // Endpoint to proxy ABI fetching to avoid CORS issues
   app.get('/api/contract-abi/:chainId/:address', async (req, res) => {
     try {
@@ -123,6 +228,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         // Return the API response
         res.json(data);
+        
+        // Broadcast new contract lookup to all connected clients
+        broadcast({
+          type: 'new-contract-lookup',
+          contractAddress: address,
+          chainId: chainId,
+          timestamp: new Date().toISOString()
+        });
       } catch (fetchError) {
         clearTimeout(timeoutId);
         
@@ -152,8 +265,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     }
   });
-
-  const httpServer = createServer(app);
 
   return httpServer;
 }
