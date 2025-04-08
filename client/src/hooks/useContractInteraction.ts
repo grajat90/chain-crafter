@@ -12,7 +12,8 @@ import {
   decodeFunctionResult,
   formatEther,
   formatUnits,
-  parseAbi
+  parseAbi,
+  parseEther
 } from "viem";
 import { 
   mainnet, 
@@ -77,8 +78,17 @@ export default function useContractInteraction({
   };
   
   const executeRequest = async (): Promise<InteractionResult> => {
-    if (!contractAddress || !selectedMethod) {
-      throw new Error("Missing contract address or method");
+    // Validate input parameters
+    if (!contractAddress) {
+      throw new Error("Contract address is required");
+    }
+    
+    if (!selectedMethod) {
+      throw new Error("No method selected. Please select a contract function to call");
+    }
+    
+    if (!chainId) {
+      throw new Error("Network not specified. Please select a blockchain network");
     }
     
     setIsLoading(true);
@@ -88,11 +98,20 @@ export default function useContractInteraction({
       const chain = getChainById(chainId);
       const customClient = createPublicClient({
         chain,
-        transport: http()
+        transport: http(),
+        // Configure with performance and reliability settings
+        pollingInterval: 4000,
+        batch: {
+          multicall: true,
+        },
       });
       
-      // Format the parameters
-      const formattedParams = formatMethodParams(selectedMethod, methodParams);
+      // Format and validate the parameters
+      try {
+        var formattedParams = formatMethodParams(selectedMethod, methodParams);
+      } catch (paramError) {
+        throw new Error(`Parameter error: ${paramError instanceof Error ? paramError.message : 'Invalid parameter format'}`);
+      }
       
       // Create the request info for the result
       const requestInfo = {
@@ -100,11 +119,15 @@ export default function useContractInteraction({
         contract: contractAddress,
         parameters: methodParams,
         network: getChainName(chainId),
-        blockNumber: advancedOptions.blockNumber || "latest"
+        blockNumber: advancedOptions.blockNumber || "latest",
+        value: selectedMethod.stateMutability === 'payable' && advancedOptions.value 
+          ? advancedOptions.value 
+          : undefined
       };
       
-      // Execute based on request type
+      // Execute based on request type with appropriate validation
       if (requestType === "read") {
+        // No additional validation for read operations
         return await executeReadRequest(
           customClient, 
           contractAddress, 
@@ -113,8 +136,29 @@ export default function useContractInteraction({
           requestInfo
         );
       } else if (requestType === "write") {
-        if (!walletClient || !address) {
-          throw new Error("Wallet not connected for write operation");
+        // Validate wallet connection for write operations
+        if (!walletClient) {
+          throw new Error("Wallet not connected. Please connect your wallet to send transactions");
+        }
+        
+        if (!address) {
+          throw new Error("Wallet address not available. Please connect your wallet with an account");
+        }
+        
+        // Check if the connected network matches the selected network
+        const walletChainId = walletClient.chain?.id;
+        if (walletChainId && walletChainId !== chainId) {
+          throw new Error(`Network mismatch. Please switch your wallet to ${getChainName(chainId)} (wallet is connected to Chain ID: ${walletChainId})`);
+        }
+        
+        // For payable functions, validate value if provided
+        if (selectedMethod.stateMutability === 'payable' && advancedOptions.value) {
+          try {
+            // Try to parse the ETH value to ensure it's valid
+            parseEther(advancedOptions.value);
+          } catch (e) {
+            throw new Error("Invalid ETH value for payable function. Please enter a valid number");
+          }
         }
         
         return await executeWriteRequest(
@@ -126,8 +170,9 @@ export default function useContractInteraction({
           requestInfo
         );
       } else if (requestType === "simulate") {
+        // Validate wallet connection for simulations
         if (!address) {
-          throw new Error("Wallet not connected for simulation");
+          throw new Error("Wallet not connected. Please connect your wallet to simulate transactions");
         }
         
         return await executeSimulateRequest(
@@ -136,13 +181,53 @@ export default function useContractInteraction({
           selectedMethod,
           formattedParams,
           requestInfo,
-          address
+          advancedOptions.sender || address
         );
+      } else {
+        // Handle unknown request types
+        throw new Error(`Unsupported operation type: ${requestType}`);
       }
-      
-      throw new Error("Invalid request type");
     } catch (error) {
       console.error("Contract interaction error:", error);
+      
+      // Format error messages for common blockchain errors
+      if (error instanceof Error) {
+        const errorMessage = error.message;
+        
+        // Handle common viem/blockchain errors with clearer messages
+        if (errorMessage.includes('insufficient funds')) {
+          throw new Error("Insufficient funds in your wallet to complete this transaction");
+        }
+        
+        if (errorMessage.includes('execution reverted')) {
+          // Parse revert reason if available
+          const revertMatch = errorMessage.match(/execution reverted: (.*?)(?:"|$)/);
+          const revertReason = revertMatch ? revertMatch[1] : 'Contract execution reverted';
+          throw new Error(`Transaction failed: ${revertReason}`);
+        }
+        
+        if (errorMessage.includes('user rejected')) {
+          throw new Error("Transaction was rejected in your wallet");
+        }
+        
+        if (errorMessage.includes('gas required exceeds allowance')) {
+          throw new Error("Transaction requires more gas than allowed. Try increasing the gas limit");
+        }
+        
+        if (errorMessage.includes('nonce too low')) {
+          throw new Error("Transaction nonce is too low. Your wallet may have pending transactions");
+        }
+        
+        if (errorMessage.includes('already known')) {
+          throw new Error("A similar transaction is already pending. Please wait for it to complete");
+        }
+        
+        if (errorMessage.includes('cannot estimate gas')) {
+          throw new Error("Cannot estimate gas for this transaction. The operation may fail or be invalid");
+        }
+      }
+      
+      // Rethrow the original error if it wasn't a specific case we handled
       throw error;
     } finally {
       setIsLoading(false);
@@ -255,11 +340,32 @@ export default function useContractInteraction({
       
       // Add optional parameters if specified
       if (advancedOptions.gasLimit) {
-        tx.gas = BigInt(advancedOptions.gasLimit);
+        try {
+          tx.gas = BigInt(advancedOptions.gasLimit);
+        } catch (e) {
+          console.warn('Invalid gas limit format, using default');
+        }
       }
       
       if (advancedOptions.maxFeePerGas) {
-        tx.maxFeePerGas = BigInt(advancedOptions.maxFeePerGas);
+        try {
+          tx.maxFeePerGas = BigInt(advancedOptions.maxFeePerGas);
+        } catch (e) {
+          console.warn('Invalid gas price format, using default');
+        }
+      }
+      
+      // Add value for payable functions
+      if (method.stateMutability === 'payable' && advancedOptions.value) {
+        try {
+          // Convert ETH to wei
+          const valueInWei = parseEther(advancedOptions.value);
+          tx.value = valueInWei;
+          console.log(`Adding value: ${advancedOptions.value} ETH (${valueInWei} wei)`);
+        } catch (e) {
+          console.warn('Invalid ETH value format:', e);
+          throw new Error('Invalid ETH value format. Please enter a valid number.');
+        }
       }
       
       // Send the transaction
@@ -297,14 +403,28 @@ export default function useContractInteraction({
         }`
       ]);
       
-      // Simulate the function call
-      const result = await client.simulateContract({
+      // Build simulation options
+      const simulateOptions: any = {
         address: contractAddress as `0x${string}`,
         abi: functionAbi,
         functionName: method.name,
         args: params,
         account: sender as `0x${string}`
-      });
+      };
+      
+      // Add ETH value for payable functions
+      if (method.stateMutability === 'payable' && advancedOptions.value) {
+        try {
+          const valueInWei = parseEther(advancedOptions.value);
+          simulateOptions.value = valueInWei;
+          console.log(`Simulation with value: ${advancedOptions.value} ETH (${valueInWei} wei)`);
+        } catch (e) {
+          console.warn('Invalid ETH value format for simulation:', e);
+        }
+      }
+      
+      // Simulate the function call
+      const result = await client.simulateContract(simulateOptions);
       
       return {
         status: "success",

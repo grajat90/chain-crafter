@@ -49,6 +49,7 @@ export default function SimplePage() {
   const [gasLimit, setGasLimit] = useState<string>('');
   const [customSender, setCustomSender] = useState<string>('');
   const [gasPrice, setGasPrice] = useState<string>('');
+  const [ethValue, setEthValue] = useState<string>('');
   
   // Using our hooks
   const { abi, abiStatus, loadAbi, clearAbi } = useAbi();
@@ -166,7 +167,8 @@ export default function SimplePage() {
       blockNumber,
       gasLimit,
       sender: customSender,
-      maxFeePerGas: gasPrice
+      maxFeePerGas: gasPrice,
+      value: ethValue // Include ETH value for payable functions
     }
   });
 
@@ -199,7 +201,8 @@ export default function SimplePage() {
           contract: contractAddress,
           parameters: methodParams,
           network: selectedNetwork,
-          blockNumber: blockNumber || 'latest'
+          blockNumber: blockNumber || 'latest',
+          value: selectedMethod?.stateMutability === 'payable' ? ethValue : undefined
         }
       });
       
@@ -456,6 +459,27 @@ export default function SimplePage() {
                             onChange={(e) => setGasPrice(e.target.value)}
                           />
                         </div>
+                        
+                        {/* ETH Value field - only for payable functions */}
+                        {selectedMethod?.stateMutability === 'payable' && activeTab !== 'read' && (
+                          <div className="space-y-1">
+                            <Label htmlFor="ethValue" className="text-xs flex items-center">
+                              <span>ETH Value</span>
+                              <span className="ml-1 text-xs text-muted-foreground">(required for payable functions)</span>
+                            </Label>
+                            <Input 
+                              id="ethValue" 
+                              placeholder="0.01" 
+                              type="number"
+                              step="0.0001"
+                              min="0"
+                              className="h-9 text-sm font-mono"
+                              value={ethValue}
+                              onChange={(e) => setEthValue(e.target.value)}
+                            />
+                            <p className="text-xs text-muted-foreground mt-1">Amount of ETH to send with transaction</p>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
@@ -602,6 +626,13 @@ export default function SimplePage() {
                                     <>
                                       <div className="text-muted-foreground">Block:</div>
                                       <div>{result.requestInfo.blockNumber}</div>
+                                    </>
+                                  )}
+                                  
+                                  {result.requestInfo.value && (
+                                    <>
+                                      <div className="text-muted-foreground">ETH Value:</div>
+                                      <div className="font-mono">{result.requestInfo.value} ETH</div>
                                     </>
                                   )}
                                 </div>

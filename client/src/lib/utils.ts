@@ -40,7 +40,7 @@ export function formatResult(result: any): string {
   // Handle BigInt values
   if (typeof result === 'bigint') {
     // For likely token amounts (big numbers), try to format them
-    if (result > 1000000000000000n) {  // > 0.001 ETH
+    if (result > BigInt('1000000000000000')) {  // > 0.001 ETH
       return `${result.toString()} (${formatTokenAmount(result)} ETH)`;
     }
     return result.toString();

@@ -14,6 +14,7 @@ export interface AdvancedOptions {
   gasLimit?: string;
   sender?: string;
   maxFeePerGas?: string;
+  value?: string; // For payable functions - amount of ETH to send
 }
 
 export interface AbiInputParameter {
@@ -54,5 +55,6 @@ export interface InteractionResult {
     parameters: Record<string, any>;
     network: string;
     blockNumber?: string;
+    value?: string; // ETH value for payable functions
   };
 }
