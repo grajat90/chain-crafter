@@ -74,7 +74,16 @@ export default function SimplePage() {
   
   const handleNetworkChange = (networkId: string) => {
     setSelectedNetwork(networkId);
+    
+    // Reset selected method and parameters when changing networks
+    setSelectedMethod(null);
+    setMethodParams({});
+    
+    // Reload ABI for the new network if we have a contract address
     if (contractAddress && autoFetch) {
+      // Clear any previous results
+      setResult(null);
+      // Load ABI for the new network
       loadAbi(contractAddress, chainMappings[networkId]?.id || 1);
     }
   };
@@ -159,7 +168,7 @@ export default function SimplePage() {
       
       // Create mock result based on the method and params
       let mockData;
-      let mockDecodedValue;
+      let mockDecodedValue: string = "";
       
       if (activeTab === 'read') {
         if (selectedMethod.outputs?.length === 0) {
@@ -182,7 +191,7 @@ export default function SimplePage() {
       const mockResult: InteractionResult = {
         status: "success",
         data: mockData,
-        decoded: selectedMethod.outputs?.length 
+        decoded: selectedMethod.outputs?.length && mockDecodedValue
           ? { 
               label: selectedMethod.outputs[0]?.name || "result", 
               value: mockDecodedValue
@@ -320,7 +329,15 @@ export default function SimplePage() {
                   <Input 
                     placeholder="0x..." 
                     value={contractAddress}
-                    onChange={(e) => setContractAddress(e.target.value)}
+                    onChange={(e) => {
+                      const newAddress = e.target.value;
+                      setContractAddress(newAddress);
+                      
+                      // Reset method and params when changing address
+                      setSelectedMethod(null);
+                      setMethodParams({});
+                      setResult(null);
+                    }}
                     className="font-mono pr-10"
                   />
                   {contractAddress && (

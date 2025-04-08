@@ -80,7 +80,9 @@ export default function useAbi(): UseAbiReturn {
 // Helper function to get the appropriate Etherscan API URL based on chain ID
 function getEtherscanApiUrl(address: string, chainId: number): string {
   let baseUrl = "https://api.etherscan.io";
-  const apiKey = import.meta.env.ETHERSCAN_API_KEY || ""; // Use the environment variable
+  // Get the Etherscan API key from environment variables
+  // In Vite, environment variables for the frontend must be prefixed with VITE_
+  const apiKey = import.meta.env.VITE_ETHERSCAN_API_KEY || "";
   
   switch (chainId) {
     case 1: // Ethereum Mainnet
