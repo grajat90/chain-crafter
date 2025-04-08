@@ -1,7 +1,6 @@
 import '@rainbow-me/rainbowkit/styles.css';
 import {
   getDefaultWallets,
-  RainbowKitProvider,
   darkTheme
 } from '@rainbow-me/rainbowkit';
 import { createConfig, http } from 'wagmi';
@@ -13,8 +12,8 @@ import {
   base
 } from 'wagmi/chains';
 
-// Project ID for WalletConnect (replace with a proper ID in production)
-const projectId = 'YOUR_PROJECT_ID';
+// Project ID for WalletConnect (using a placeholder - in production use a real ID)
+const projectId = '1234567890';
 
 // Define chain set
 export const chainSet = [mainnet, polygon, optimism, arbitrum, base] as const;
@@ -27,7 +26,6 @@ const { wallets } = getDefaultWallets({
 
 // Create Wagmi config
 export const wagmiConfig = createConfig({
-  chains: chainSet,
   transports: {
     [mainnet.id]: http(),
     [polygon.id]: http(),

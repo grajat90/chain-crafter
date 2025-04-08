@@ -12,15 +12,15 @@ import { shortenAddress } from "@/lib/utils";
 interface AdvancedSettingsProps {
   options: AdvancedOptions;
   setOptions: (options: AdvancedOptions) => void;
-  connectedWallet: string | undefined;
-  isConnected: boolean;
+  connectedWallet?: string;
+  isConnected?: boolean;
 }
 
 export default function AdvancedSettings({
   options,
   setOptions,
   connectedWallet,
-  isConnected
+  isConnected = false
 }: AdvancedSettingsProps) {
   const [isOpen, setIsOpen] = useState(false);
   
@@ -74,9 +74,9 @@ export default function AdvancedSettings({
                 </Label>
                 <Input
                   type="text"
-                  disabled={!isConnected}
-                  placeholder={isConnected ? shortenAddress(connectedWallet || '') : "Connect wallet to set sender"}
-                  className={`w-full bg-background border border-gray-700 ${!isConnected ? 'text-gray-500 cursor-not-allowed' : 'input-focus-effect'}`}
+                  disabled={true}
+                  placeholder="Connect wallet to set sender (Wallet mocked)"
+                  className="w-full bg-background border border-gray-700 text-gray-500 cursor-not-allowed"
                   value={options.sender || ''}
                   onChange={(e) => handleOptionChange('sender', e.target.value)}
                 />

@@ -26,19 +26,23 @@ export default function DynamicFunctionParameters({
         {}
       );
       setParameters(initialParams);
-      onChange(initialParams);
+      // Call onChange in another useEffect to avoid state updates during render
     } else {
       setParameters({});
-      onChange({});
     }
-  }, [method, onChange]);
+  }, [method]);
+  
+  // Update parent component when parameters change
+  useEffect(() => {
+    onChange(parameters);
+  }, [parameters, onChange]);
 
   const handleParamChange = (name: string, value: string) => {
-    setParameters(prev => {
-      const updated = { ...prev, [name]: value };
-      onChange(updated);
-      return updated;
-    });
+    setParameters(prev => ({
+      ...prev,
+      [name]: value
+    }));
+    // We'll let the useEffect handle notifying the parent
   };
 
   if (!method || method.inputs.length === 0) {

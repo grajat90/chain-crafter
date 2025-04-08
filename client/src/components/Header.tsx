@@ -1,9 +1,4 @@
-import { useAccount } from "wagmi";
-import WalletConnectButton from "./WalletConnectButton";
-
 export default function Header() {
-  const { isConnected } = useAccount();
-
   return (
     <header className="flex justify-between items-center mb-6">
       <div className="flex items-center space-x-2">
@@ -15,7 +10,10 @@ export default function Header() {
         </h1>
       </div>
       
-      <WalletConnectButton />
+      <button className="bg-primary hover:bg-primary-600 transition-all duration-200 group p-2 px-4 rounded text-white">
+        <span>Connect Wallet</span>
+        <i className="ri-wallet-3-line ml-2"></i>
+      </button>
     </header>
   );
 }

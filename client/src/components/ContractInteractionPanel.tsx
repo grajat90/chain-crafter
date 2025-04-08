@@ -8,9 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { Chain } from "@/lib/chains";
-import { useAccount } from "wagmi";
 import { useToast } from "@/hooks/use-toast";
-import useContractInteraction from "@/hooks/useContractInteraction";
 import { 
   AbiFunction, 
   RequestType, 
@@ -32,7 +30,9 @@ export default function ContractInteractionPanel({
   setIsLoading
 }: ContractInteractionPanelProps) {
   const { toast } = useToast();
-  const { address: connectedWallet, isConnected } = useAccount();
+  // Mock wallet connection for now
+  const connectedWallet = undefined;
+  const isConnected = false;
   
   const [selectedNetwork, setSelectedNetwork] = useState<Chain | null>(null);
   const [contractAddress, setContractAddress] = useState<string>("");
@@ -45,17 +45,7 @@ export default function ContractInteractionPanel({
     maxFeePerGas: undefined
   });
   
-  const { executeRequest, isLoading } = useContractInteraction({
-    contractAddress,
-    selectedMethod,
-    methodParams,
-    requestType,
-    chainId: selectedNetwork?.id,
-    advancedOptions: {
-      ...advancedOptions,
-      sender: advancedOptions.sender || connectedWallet
-    }
-  });
+  const [isLoading, setIsExecuting] = useState(false);
   
   const handleExecute = async () => {
     if (!selectedNetwork) {
@@ -85,19 +75,41 @@ export default function ContractInteractionPanel({
       return;
     }
     
-    if (requestType !== "read" && !isConnected) {
+    if (requestType !== "read") {
       toast({
         title: "Wallet Connection Required",
-        description: "Please connect your wallet to execute this operation",
+        description: "Please connect your wallet to execute this operation (currently mocked)",
         variant: "destructive"
       });
       return;
     }
     
     setIsLoading(true);
+    setIsExecuting(true);
+    
     try {
-      const result = await executeRequest();
-      onExecute(result);
+      // For now, let's create a mock result
+      setTimeout(() => {
+        const mockResult: InteractionResult = {
+          status: "success",
+          data: Math.random() < 0.5 ? "0x1234" : BigInt(123456789),
+          decoded: {
+            label: "Result",
+            value: "0.123456789"
+          },
+          requestInfo: {
+            method: selectedMethod?.name || "",
+            contract: contractAddress,
+            parameters: methodParams,
+            network: selectedNetwork?.name || "",
+            blockNumber: advancedOptions.blockNumber || "latest"
+          }
+        };
+        
+        onExecute(mockResult);
+        setIsExecuting(false);
+        setIsLoading(false);
+      }, 1500);
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
       toast({
@@ -117,7 +129,8 @@ export default function ContractInteractionPanel({
           blockNumber: advancedOptions.blockNumber || "latest"
         }
       });
-    } finally {
+      
+      setIsExecuting(false);
       setIsLoading(false);
     }
   };
