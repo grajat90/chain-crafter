@@ -1,9 +1,5 @@
 import '@rainbow-me/rainbowkit/styles.css';
-import {
-  getDefaultWallets,
-  darkTheme,
-  connectorsForWallets
-} from '@rainbow-me/rainbowkit';
+import { darkTheme } from '@rainbow-me/rainbowkit';
 import { createConfig, http } from 'wagmi';
 import {
   mainnet,
@@ -12,31 +8,16 @@ import {
   arbitrum,
   base
 } from 'wagmi/chains';
-import { metaMaskWallet, coinbaseWallet, rainbowWallet, walletConnectWallet } from '@rainbow-me/rainbowkit/wallets';
 
-// Project ID for WalletConnect - a placeholder that will work in demo mode
-const projectId = 'YOUR_PROJECT_ID';
+// Project ID for WalletConnect (this is a placeholder for demo purposes)
+const projectId = '6ad6cc7a95a62b774c56d336005fb155';
 
-// Define chain set
-export const chainSet = [mainnet, polygon, optimism, arbitrum, base] as const;
+// Define supported chains
+export const chains = [mainnet, polygon, optimism, arbitrum, base];
 
-// Setup wallet configuration with the most popular wallets
-const connectors = connectorsForWallets([
-  {
-    groupName: 'Recommended',
-    wallets: [
-      metaMaskWallet({ projectId }),
-      coinbaseWallet({ appName: 'BlockQuery' }),
-      rainbowWallet({ projectId }),
-      walletConnectWallet({ projectId }),
-    ],
-  },
-], { appName: 'BlockQuery', projectId });
-
-// Create Wagmi config
+// Create Wagmi config - simplified for compatibility
 export const wagmiConfig = createConfig({
-  connectors,
-  chains: chainSet,
+  chains: chains,
   transports: {
     [mainnet.id]: http(),
     [polygon.id]: http(),
