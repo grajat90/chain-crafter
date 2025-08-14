@@ -1,4 +1,11 @@
-import { users, type User, type InsertUser } from "@shared/schema";
+// Local types replacing Drizzle schema
+export interface User {
+  id: number;
+  username: string;
+  password: string;
+}
+
+export type InsertUser = Omit<User, "id">;
 
 // modify the interface with any CRUD methods
 // you might need

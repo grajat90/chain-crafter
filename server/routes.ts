@@ -176,7 +176,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      // Check for API key
       const apiKey = process.env.ETHERSCAN_API_KEY || "";
       if (!apiKey) {
         console.warn('ETHERSCAN_API_KEY not found in environment variables');
